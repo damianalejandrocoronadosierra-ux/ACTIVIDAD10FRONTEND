@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: task-manager-frontend-reemplaza
+    name: task-manager-frontend-damian26
     runtime: static
     buildCommand: >-
       corepack enable &&
@@ -27,3 +27,4 @@ services:
       - path: /*
         name: Referrer-Policy
         value: strict-origin-when-cross-origin
+      
