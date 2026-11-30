@@ -4,8 +4,8 @@ export interface Task {
   id: string;
   title: string;
   status: TaskStatus;
-  createdAt?: string;
-  updatedAt?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateTaskInput {

@@ -10,77 +10,87 @@ import type {
 } from '../models/task.interface';
 import { httpRequest } from './http.service';
 
-export const taskApiService = {
-  async listTasks(
-    query: TaskListQuery,
-    signal?: AbortSignal,
-  ): Promise<TaskListResponse> {
-    const params = new URLSearchParams();
-    params.set('page', String(query.page));
-    params.set('limit', String(query.limit));
+function createQueryString(
+  query: TaskListQuery,
+): string {
+  const params = new URLSearchParams({
+    page: String(query.page),
+    limit: String(query.limit),
+    sortBy: query.sortBy,
+    order: query.order,
+  });
 
-    if (query.status) {
-      params.set('status', query.status);
-    }
+  if (query.search) {
+    params.set('search', query.search);
+  }
 
-    const trimmedSearch = query.search?.trim();
-    if (trimmedSearch) {
-      params.set('search', trimmedSearch);
-    }
+  if (query.status) {
+    params.set('status', query.status);
+  }
 
-    if (query.sortBy) {
-      params.set('sortBy', query.sortBy);
-    }
+  return params.toString();
+}
 
-    if (query.order) {
-      params.set('order', query.order);
-    }
+export function listTasks(
+  query: TaskListQuery,
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<TaskListResponse> {
+  return httpRequest<TaskListResponse>(
+    `/tasks?${createQueryString(query)}`,
+    { signal },
+    accessToken,
+  );
+}
 
-    const queryString = params.toString();
-    const path = queryString ? `/tasks?${queryString}` : '/tasks';
-    return httpRequest<TaskListResponse>(path, { signal });
-  },
+export function getTaskById(
+  id: string,
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<ApiDataResponse<Task>> {
+  return httpRequest<ApiDataResponse<Task>>(
+    `/tasks/${encodeURIComponent(id)}`,
+    { signal },
+    accessToken,
+  );
+}
 
-  async getTaskById(id: string, signal?: AbortSignal): Promise<Task> {
-    const response = await httpRequest<ApiDataResponse<Task>>(
-      `/tasks/${encodeURIComponent(id)}`,
-      { signal },
-    );
-    return response.data;
-  },
-
-  async createTask(input: CreateTaskInput): Promise<Task> {
-    const response = await httpRequest<ApiDataResponse<Task>>('/tasks', {
+export function createTask(
+  input: CreateTaskInput,
+  accessToken: string,
+): Promise<ApiDataResponse<Task>> {
+  return httpRequest<ApiDataResponse<Task>>(
+    '/tasks',
+    {
       method: 'POST',
-      body: {
-        title: input.title.trim(),
-      },
-    });
-    return response.data;
-  },
+      body: JSON.stringify(input),
+    },
+    accessToken,
+  );
+}
 
-  async updateTask(id: string, input: UpdateTaskInput): Promise<Task> {
-    const payload: UpdateTaskInput = {};
-    if (input.title !== undefined) {
-      payload.title = input.title.trim();
-    }
-    if (input.status !== undefined) {
-      payload.status = input.status;
-    }
+export function updateTask(
+  id: string,
+  input: UpdateTaskInput,
+  accessToken: string,
+): Promise<ApiDataResponse<Task>> {
+  return httpRequest<ApiDataResponse<Task>>(
+    `/tasks/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    },
+    accessToken,
+  );
+}
 
-    const response = await httpRequest<ApiDataResponse<Task>>(
-      `/tasks/${encodeURIComponent(id)}`,
-      {
-        method: 'PATCH',
-        body: payload,
-      },
-    );
-    return response.data;
-  },
-
-  async deleteTask(id: string): Promise<void> {
-    await httpRequest<void>(`/tasks/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
-  },
-};
+export function deleteTask(
+  id: string,
+  accessToken: string,
+): Promise<void> {
+  return httpRequest<void>(
+    `/tasks/${encodeURIComponent(id)}`,
+    { method: 'DELETE' },
+    accessToken,
+  );
+}

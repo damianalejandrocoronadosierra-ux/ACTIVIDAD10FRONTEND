@@ -1,3 +1,13 @@
-const rawApiUrl = (import.meta.env.VITE_API_URL ?? '/api').trim();
+const rawApiUrl =
+  import.meta.env.VITE_API_URL?.trim();
 
-export const API_BASE_URL = rawApiUrl.replace(/\/+$/, '') || '/api';
+if (!rawApiUrl) {
+  throw new Error(
+    'Falta la variable VITE_API_URL.',
+  );
+}
+
+export const API_URL = rawApiUrl.replace(
+  /\/+$/,
+  '',
+);

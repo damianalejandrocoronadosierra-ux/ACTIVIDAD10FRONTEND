@@ -1,46 +1,50 @@
-import type { AsyncStatus as RemoteStatus } from '../hooks/useTaskList';
+import type { RequestStatus } from '../models/request-status.type';
 
 interface AsyncStatusProps {
-  status: RemoteStatus;
-  errorMessage: string | null;
-  emptyMessage?: string;
-  onRetry?: () => void;
+  status: RequestStatus;
+  errorMessage: string;
+  onRetry: () => void;
 }
 
 export function AsyncStatus({
   status,
   errorMessage,
-  emptyMessage = 'No hay tareas que coincidan con los filtros actuales.',
   onRetry,
 }: AsyncStatusProps) {
-  if (status === 'loading') {
-    return (
-      <div role="status" aria-live="polite">
-        <p>Cargando tareas desde la API...</p>
-      </div>
-    );
+  if (status === 'idle' || status === 'success') {
+    return null;
   }
 
-  if (status === 'error') {
+  if (status === 'loading') {
     return (
-      <div role="alert">
-        <p>{errorMessage || 'Error al cargar los datos.'}</p>
-        {onRetry && (
-          <button type="button" onClick={onRetry}>
-            Reintentar
-          </button>
-        )}
-      </div>
+      <p className="request-status" role="status">
+        Consultando tareas...
+      </p>
     );
   }
 
   if (status === 'empty') {
     return (
-      <div role="status" aria-live="polite">
-        <p>{emptyMessage}</p>
-      </div>
+      <p className="request-status" role="status">
+        No existen tareas que coincidan con la consulta.
+      </p>
     );
   }
 
-  return null;
+  return (
+    <section
+      className="request-status request-status--error"
+      aria-labelledby="request-error-title"
+    >
+      <h3 id="request-error-title">
+        No fue posible consultar las tareas
+      </h3>
+
+      <p>{errorMessage}</p>
+
+      <button type="button" onClick={onRetry}>
+        Reintentar
+      </button>
+    </section>
+  );
 }
